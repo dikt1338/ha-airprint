@@ -14,6 +14,10 @@ Home Assistant becomes the print server: it advertises your printer over AirPrin
 
 It works with printers that have **no AirPrint support at all** — including host-based printers that speak no IPP, no PostScript and no PCL, and cannot otherwise be printed to from a phone or tablet.
 
+## Legacy drivers fork (1.12.2)
+
+Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. Actual Brother HL-3040CN printing still needs a hardware test.
+
 ## Does my printer need this?
 
 If your printer already does AirPrint, you don't need this — print to it directly.
@@ -27,10 +31,10 @@ Two pieces: an **add-on** (the print server) and an **integration** (the setup s
 **1. Add-on** — Settings → Add-ons → Add-on Store → ⋮ → **Repositories** → add:
 
 ```
-https://github.com/aaronfagan/ha-airprint
+https://github.com/dikt1338/ha-airprint
 ```
 
-Install **AirPrint** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
+Install **AirPrint (Legacy Drivers)** and start it. The Supervisor builds the image locally on first install (amd64 or aarch64); this can take several minutes. Stop the original AirPrint add-on first, as both use port 8099 and advertise the same mDNS service. The existing AirPrint integration can be reused; reload it after the new add-on starts.
 
 **2. Integration** — add this repository to [HACS](https://hacs.xyz) as an Integration, install **AirPrint**, then restart Home Assistant. (Or copy `custom_components/airprint` into your `config` folder and restart.)
 
@@ -77,11 +81,23 @@ The free driver set is bundled — over 11,000 drivers (Gutenprint, brlaser, foo
 
 Skip it and the printer is still added, but its **Status** reads `No driver` and Home Assistant raises a repair until you supply one.
 
-A `.deb`, a `.ppd` or a vendor `.tar.gz` all work — for a tarball, the packages inside that match your architecture are found and installed. Change the link and the old file is cleaned up.
+A `.deb`, a `.ppd` or a vendor `.tar.gz` all work — for a tarball, the packages inside that match your architecture are found and installed. Changing a URL stops selecting the previous cached file. Cached downloads can be removed from the hidden .cache directory if desired; manually placed files are never removed.
 
 Any URL works, so **host the driver yourself** if you can. Vendor links are usually version-pinned and break when the vendor ships an update.
 
 **Or drop the file in.** Put a `.deb`, `.ppd` or `.tar.gz` into `/share/airprint/drivers` (Home Assistant's *share* folder, reachable with the Samba or File Editor add-on). It is installed on start.
+
+For printers with several packages, add URLs in the add-on's global `drivers` list (leave the existing `printers` settings intact), or copy all packages into the shared drivers directory. The old per-printer URL remains supported.
+
+Example for the Brother HL-3040CN:
+
+```yaml
+drivers:
+  - https://download.brother.com/welcome/dlf005905/hl3040cnlpr-1.1.2-1.i386.deb
+  - https://download.brother.com/welcome/dlf005907/hl3040cncupswrapper-1.1.2-2.i386.deb
+```
+
+If both files are already in `/share/airprint/drivers/`, leave the global list empty. Files in that directory remain across container recreation. Use only drivers from trusted sources: packages can execute scripts within the add-on. The installer reads Debian package metadata, selects compatible architectures, installs LPR packages before wrappers and reports APT errors. i386 packages are only supported on amd64, not aarch64. The image provides the 32-bit libraries and disables SysV CUPS restart commands so only the add-on supervises the daemon.
 
 If nothing matches your printer, the add-on says so in its log and skips it, rather than setting up a queue that cannot print.
 
