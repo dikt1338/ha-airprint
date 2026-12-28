@@ -14,7 +14,9 @@ rm -f /run/cups/cupsd.pid
 pkill -x cupsd 2>/dev/null && sleep 2
 rm -f /run/cups/cupsd.pid
 
-install -m 0644 /usr/share/airprint/cupsd.conf /etc/cups/cupsd.conf
+python3 /render_cups_config.py /usr/share/airprint/cupsd.conf "$OPTIONS" > /etc/cups/cupsd.conf
+chmod 0644 /etc/cups/cupsd.conf
+cupsd -t
 
 if grep -q '^SystemGroup' /etc/cups/cups-files.conf 2>/dev/null; then
 	sed -i 's/^SystemGroup.*/SystemGroup root lpadmin/' /etc/cups/cups-files.conf
@@ -110,7 +112,8 @@ for i in $(seq 0 $((COUNT - 1))); do
 	echo "[airprint] ${LABEL} -> ${DEVICE}"
 done
 
-cupsctl --share-printers
+# Sharing is enabled in cupsd.conf and queue.sh. Do not use cupsctl here:
+# it can regenerate location ACLs and discard the explicitly trusted CIDRs.
 
 /monitor.sh &
 python3 -m http.server 8099 --directory /srv --bind 0.0.0.0 >/dev/null 2>&1 &
