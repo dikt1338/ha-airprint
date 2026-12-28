@@ -2,3 +2,6 @@ configuration:
   printers:
     name: Printers
     description: Managed in Settings → Devices & Services → AirPrint. Anything changed here is overwritten.
+  drivers:
+    name: Driver package URLs
+    description: Optional trusted manufacturer driver files. Multiple packages are supported. Files in /share/airprint/drivers are also loaded.
