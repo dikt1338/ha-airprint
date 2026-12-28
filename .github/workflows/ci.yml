@@ -38,8 +38,8 @@ jobs:
             shellcheck -S warning "${script}" || true
           done
 
-      - name: PPD matching regression tests
-        run: python3 -m unittest discover -s tests -p 'test_match_driver.py' -v
+      - name: PPD and trusted-network regression tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
 
   addon:
     name: Add-on (${{ matrix.arch }})
