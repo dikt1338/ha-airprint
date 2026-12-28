@@ -14,7 +14,7 @@ Home Assistant becomes the print server: it advertises your printer over AirPrin
 
 It works with printers that have **no AirPrint support at all** — including host-based printers that speak no IPP, no PostScript and no PCL, and cannot otherwise be printed to from a phone or tablet.
 
-## Legacy drivers fork (1.12.3)
+## Legacy drivers fork (1.12.4)
 
 Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. The Brother HL-3040CN packages and PPD have been confirmed installed on Home Assistant OS. A conservative model-name fallback matches the legacy PPD; actual printing still needs a hardware test.
 
@@ -143,6 +143,17 @@ A printer that advertises no Bonjour service at all is the one case where you ar
 It is also a way to tell two printers apart when they share a name.
 
 Desktop clients *do* fetch the icon image, and the add-on serves one automatically. Nothing to configure.
+
+## Printing across VLANs
+
+Add only trusted client subnets in the add-on configuration (keep existing printer and driver options):
+
+```yaml
+trusted_networks:
+  - 192.168.10.0/24
+```
+
+The list is empty by default. These IPv4 CIDRs can access the CUPS print service; administration remains limited to the local network. Do not expose TCP 631 to the Internet. Allow TCP 631 from the trusted client VLAN to Home Assistant in your router/firewall, and configure an mDNS/Bonjour gateway or reflector for AirPrint between the two VLANs. The add-on cannot bridge an external router's VLANs.
 
 ## Troubleshooting
 
