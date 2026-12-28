@@ -1,5 +1,5 @@
 name: AirPrint (Legacy Drivers)
-version: "1.12.2"
+version: "1.12.3"
 slug: airprint
 description: AirPrint bridge for network printers that do not support it
 url: https://github.com/dikt1338/ha-airprint
