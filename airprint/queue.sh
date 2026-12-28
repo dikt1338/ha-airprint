@@ -2,7 +2,9 @@
 set -uo pipefail
 
 QUEUE=$1
-DEVICE=$2
+# Preserve the discovered device ID in Home Assistant; encode only the
+# URI passed to the CUPS backend.
+DEVICE=$(python3 /device_uri.py "$2") || exit 1
 LABEL=$3
 LOCATION=$4
 DRIVER=$5
