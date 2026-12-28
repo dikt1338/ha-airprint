@@ -12,6 +12,12 @@ driver_for() {
 		driver=$(lpinfo --make-and-model "${model}" -m 2>/dev/null | awk 'NR == 1 { print $1 }')
 	fi
 
+	# Old vendor PPDs often differ from Bonjour names only by punctuation,
+	# manufacturer prefixes or the generic "series"/"CUPS" suffix.
+	if [ -z "${driver}" ] && [ -n "${model}" ]; then
+		driver=$(lpinfo -m 2>/dev/null | python3 /match_driver.py "${model}" "${device_id}")
+	fi
+
 	printf '%s' "${driver}"
 }
 
