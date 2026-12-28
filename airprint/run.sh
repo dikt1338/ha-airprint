@@ -5,8 +5,12 @@ OPTIONS=/data/options.json
 QUEUES=/tmp/airprint-queues
 STATUS_DIR=/srv
 
+# Do not install legacy packages while the supervised CUPS daemon is running.
+pkill -x cupsd 2>/dev/null && sleep 2
+rm -f /run/cups/cupsd.pid
 /drivers.sh
-
+# Some vendor scripts start CUPS directly; stop any temporary daemon before
+# launching the single supervised instance.
 pkill -x cupsd 2>/dev/null && sleep 2
 rm -f /run/cups/cupsd.pid
 
