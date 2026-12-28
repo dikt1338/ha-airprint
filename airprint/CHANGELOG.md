@@ -1,3 +1,11 @@
+# 1.12.4
+
+- Configure additional trusted IPv4 print networks without allowing arbitrary remote clients.
+- Validate CIDRs, reject unrestricted and invalid input, and keep the existing admin ACLs.
+- Preserve custom ACLs by configuring sharing directly rather than rewriting the configuration via cupsctl.
+- Explicitly advertise CUPS and AirPrint Bonjour subtypes.
+- Add ACL rendering tests; VLAN routing and Bonjour forwarding must be configured on the router.
+
 # 1.12.3
 
 - Match legacy PPD model names despite differences in generic suffixes, punctuation and manufacturer prefixes.
