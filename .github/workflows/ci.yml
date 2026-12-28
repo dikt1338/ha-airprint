@@ -61,8 +61,13 @@ jobs:
           context: airprint
           platforms: ${{ matrix.platform }}
           push: false
+          load: true
+          tags: airprint-ci:local
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,scope=${{ matrix.arch }},mode=max
+
+      - name: Legacy package installation smoke test
+        run: docker run --rm --entrypoint /bin/bash -v "$PWD/tests/driver-install.sh:/test.sh:ro" airprint-ci:local /test.sh
 
   integration:
     name: Integration
