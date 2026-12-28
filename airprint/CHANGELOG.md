@@ -1,3 +1,11 @@
+# 1.12.5
+
+- Include the legacy Brother filter's missing native `file` and `a2ps` dependencies.
+- Encode Avahi escaped service-name bytes as standard URI percent escapes before configuring CUPS, preserving the existing Home Assistant device ID.
+- Handle SIGTERM and SIGINT, stop background services and exit cleanly.
+- Add regression tests for DNS-SD URI encoding and shutdown behavior.
+- Brother HL-3040CN physical CUPS test page printed successfully on HAOS after applying the dependency and URI fixes manually. The complete upgraded build still needs a final AirPrint test.
+
 # 1.12.4
 
 - Configure additional trusted IPv4 print networks without allowing arbitrary remote clients.
