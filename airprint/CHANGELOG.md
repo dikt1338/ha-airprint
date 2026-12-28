@@ -1,3 +1,9 @@
+# 1.12.3
+
+- Match legacy PPD model names despite differences in generic suffixes, punctuation and manufacturer prefixes.
+- Add regression tests using the observed Brother HL-3040CN CUPS model listing.
+- Never select different models based on a partial numeric match; reject ambiguous inferred vendor matches.
+
 # 1.12.2
 
 - Add AMD64 i386 support and 32-bit CUPS/runtime libraries at build time.
