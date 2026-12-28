@@ -5,10 +5,30 @@ OPTIONS=/data/options.json
 QUEUES=/tmp/airprint-queues
 STATUS_DIR=/srv
 
+CHILDREN=()
+DBUS_PID=""
+AVAHI_STARTED=0
+
+shutdown() {
+    trap '' TERM INT
+    echo "[airprint] stopping services"
+    if (( ${#CHILDREN[@]} )); then
+        kill -TERM "${CHILDREN[@]}" 2>/dev/null || true
+        for pid in "${CHILDREN[@]}"; do wait "$pid" 2>/dev/null || true; done
+    fi
+    if (( AVAHI_STARTED )); then avahi-daemon --kill 2>/dev/null || true; fi
+    if [[ -n "$DBUS_PID" ]]; then kill -TERM "$DBUS_PID" 2>/dev/null || true; fi
+    exit 0
+}
+trap shutdown TERM INT
+
 # Do not install legacy packages while the supervised CUPS daemon is running.
 pkill -x cupsd 2>/dev/null && sleep 2
 rm -f /run/cups/cupsd.pid
-/drivers.sh
+/drivers.sh &
+CHILDREN=("$!")
+wait "${CHILDREN[0]}"
+CHILDREN=()
 # Some vendor scripts start CUPS directly; stop any temporary daemon before
 # launching the single supervised instance.
 pkill -x cupsd 2>/dev/null && sleep 2
@@ -26,12 +46,14 @@ fi
 
 mkdir -p /run/dbus
 rm -f /run/dbus/pid
-dbus-daemon --system --fork
+DBUS_PID=$(dbus-daemon --system --fork --print-pid=1)
 
 avahi-daemon --daemonize --no-chroot
+AVAHI_STARTED=1
 
 cupsd -f &
 CUPSD_PID=$!
+CHILDREN+=("$CUPSD_PID")
 
 for _ in $(seq 1 60); do
 	if lpstat -r 2>/dev/null | grep -q "is running"; then
@@ -116,7 +138,10 @@ done
 # it can regenerate location ACLs and discard the explicitly trusted CIDRs.
 
 /monitor.sh &
+CHILDREN+=("$!")
 python3 -m http.server 8099 --directory /srv --bind 0.0.0.0 >/dev/null 2>&1 &
+CHILDREN+=("$!")
 avahi-publish -s "AirPrint add-on" _airprint-status._tcp 8099 >/dev/null 2>&1 &
+CHILDREN+=("$!")
 
 wait "${CUPSD_PID}"
