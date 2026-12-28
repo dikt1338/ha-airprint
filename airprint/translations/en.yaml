@@ -5,3 +5,6 @@ configuration:
   drivers:
     name: Driver package URLs
     description: Optional trusted manufacturer driver files. Multiple packages are supported. Files in /share/airprint/drivers are also loaded.
+  trusted_networks:
+    name: Trusted print networks
+    description: Optional routed IPv4 CIDRs permitted to print, for example 192.168.10.0/24. CUPS administration remains restricted to the local network.
