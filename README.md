@@ -14,9 +14,9 @@ Home Assistant becomes the print server: it advertises your printer over AirPrin
 
 It works with printers that have **no AirPrint support at all** — including host-based printers that speak no IPP, no PostScript and no PCL, and cannot otherwise be printed to from a phone or tablet.
 
-## Legacy drivers fork (1.12.4)
+## Legacy drivers fork (1.12.5)
 
-Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. The Brother HL-3040CN packages and PPD have been confirmed installed on Home Assistant OS. A conservative model-name fallback matches the legacy PPD; actual printing still needs a hardware test.
+Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. The Brother HL-3040CN has successfully printed a physical CUPS test page on HAOS after installing the legacy runtime tools and correcting the DNS-SD URI. Both fixes are now included in this version. A final iPhone AirPrint test after upgrading remains to be verified.
 
 ## Does my printer need this?
 
