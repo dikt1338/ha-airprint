@@ -5,14 +5,15 @@
     "hassio"
   ],
   "codeowners": [
+    "@dikt1338",
     "@aaronfagan"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/aaronfagan/ha-airprint",
+  "documentation": "https://github.com/dikt1338/ha-airprint",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/aaronfagan/ha-airprint/issues",
+  "issue_tracker": "https://github.com/dikt1338/ha-airprint/issues",
   "requirements": [],
-  "version": "1.12.1",
+  "version": "1.12.2",
   "zeroconf": [
     "_airprint-status._tcp.local."
   ]
