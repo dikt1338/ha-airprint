@@ -1,9 +1,8 @@
-name: AirPrint
-version: "1.12.1"
+name: AirPrint (Legacy Drivers)
+version: "1.12.2"
 slug: airprint
 description: AirPrint bridge for network printers that do not support it
-url: https://github.com/aaronfagan/ha-airprint
-image: ghcr.io/aaronfagan/ha-airprint/airprint
+url: https://github.com/dikt1338/ha-airprint
 arch:
   - amd64
   - aarch64
@@ -20,8 +19,11 @@ map:
   - addon_config:rw
   - share:rw
 options:
+  drivers: []
   printers: []
 schema:
+  drivers:
+    - url
   printers:
     - icon: list(🖨️|📠|📄|📁|☁️|🏢|🏠)?
       name: str
