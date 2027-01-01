@@ -54,6 +54,7 @@ COPY monitor.sh /monitor.sh
 COPY drivers.sh /drivers.sh
 COPY discover.sh /discover.sh
 COPY match_driver.py /match_driver.py
+COPY configured_driver.py /configured_driver.py
 COPY render_cups_config.py /render_cups_config.py
 COPY device_uri.py /device_uri.py
 COPY queue.sh /queue.sh
