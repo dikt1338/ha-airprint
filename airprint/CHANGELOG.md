@@ -1,3 +1,11 @@
+# 1.12.6
+
+- Restore configured print queues even when the physical printer is offline at startup, using a persistent, validated driver association or a conservative DNS-SD model match.
+- Keep the original DNS-SD destination so a printer can reconnect without a fixed IP address.
+- Fix monitoring of DNS-SD addresses and empty queue-record fields.
+- Retry failed print jobs at one-minute intervals with a limit of 1440 retries instead of the default five. Pending jobs are not guaranteed to survive container recreation.
+- Add offline-recovery regression tests.
+
 # 1.12.5
 
 - Include the legacy Brother filter's missing native `file` and `a2ps` dependencies.
