@@ -110,6 +110,11 @@ for i in $(seq 0 $((COUNT - 1))); do
 
 	DRIVER=$(printf '%s' "${FOUND}" | jq -r --arg d "${DEVICE}" '.[] | select(.device == $d) | .driver // ""' | head -1)
 
+	if [ -z "${DRIVER}" ]; then
+		DRIVER=$(lpinfo -m 2>/dev/null | python3 /configured_driver.py resolve "${DEVICE}" || true)
+		[ -z "${DRIVER}" ] || echo "[airprint] ${NAME}: using installed driver without discovery"
+	fi
+
 	if [ -z "${PRINTER_ICON}" ]; then
 		LABEL="${NAME}"
 	else
@@ -117,7 +122,7 @@ for i in $(seq 0 $((COUNT - 1))); do
 	fi
 
 	if [ -z "${DRIVER}" ]; then
-		echo "[airprint] ${NAME}: no driver matched yet - will keep trying"
+		echo "[airprint] ${NAME}: no driver matched yet (printer may be offline) - will keep trying"
 		printf '%s\t%s\t%s\t%s\t%s\n' "${QUEUE}" "${DEVICE}" "${LABEL}" "${LOCATION}" "" >> "${QUEUES}"
 		continue
 	fi
