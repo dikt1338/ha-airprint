@@ -18,5 +18,8 @@ lpadmin -p "${QUEUE}" \
 	-o printer-error-policy=retry-job \
 	-E || exit 1
 
+# Keep a validated driver association across container recreation.
+python3 /configured_driver.py remember "$2" "${DRIVER}" || echo "[airprint] could not save driver association for ${QUEUE}"
+
 mkdir -p /var/cache/cups/images
 cp /usr/share/airprint/printer.png "/var/cache/cups/images/${QUEUE}.png"
