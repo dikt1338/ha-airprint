@@ -14,9 +14,9 @@ Home Assistant becomes the print server: it advertises your printer over AirPrin
 
 It works with printers that have **no AirPrint support at all** — including host-based printers that speak no IPP, no PostScript and no PCL, and cannot otherwise be printed to from a phone or tablet.
 
-## Legacy drivers fork (1.12.5)
+## Legacy drivers fork (1.12.6)
 
-Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. The Brother HL-3040CN has successfully printed a physical CUPS test page on HAOS after installing the legacy runtime tools and correcting the DNS-SD URI. Both fixes are now included in this version. A final iPhone AirPrint test after upgrading remains to be verified.
+Based on [Aaron Fagan's AirPrint](https://github.com/aaronfagan/ha-airprint). This fork adds support for older 32-bit Debian printer drivers on x86-64, multi-package installations, and container-safe CUPS startup. It does not redistribute proprietary drivers. The Brother HL-3040CN has successfully printed a physical CUPS test page on HAOS after installing the legacy runtime tools and correcting the DNS-SD URI. Both fixes are now included in this version. The user also confirmed successful iPhone AirPrint printing with 1.12.5.
 
 ## Does my printer need this?
 
@@ -132,7 +132,7 @@ dnssd://PRINTER._pdl-datastream._tcp.local/
 
 CUPS resolves it to an address **at the moment you print** — the same *"Looking for printer…"* step a laptop does. The printer's IP can change and it is simply found again: nothing to reconfigure, no address to keep in sync.
 
-If it cannot be found, the printer reports **Offline** and the job fails at the device.
+If the printer is switched off, its configured queue remains advertised and reports **Offline**. The add-on remembers a successfully configured driver in persistent data and checks that it is still installed. On the first offline start, it can also match an exact model from the saved Bonjour name. CUPS retries failed jobs at 60-second intervals (up to 1440 retries); the original Bonjour destination resolves again when the printer returns. Pending jobs are not guaranteed to survive an add-on/container recreation.
 
 A printer that advertises no Bonjour service at all is the one case where you are asked for an address.
 
