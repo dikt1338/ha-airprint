@@ -79,7 +79,9 @@ while true; do
 
 	: > "${QUEUES}.next"
 
-	while IFS=$'\t' read -r QUEUE DEVICE LABEL LOCATION DRIVER; do
+	while IFS= read -r ROW; do
+		# Bash treats tab as whitespace and would drop an empty LOCATION.
+		IFS=$'\x1f' read -r QUEUE DEVICE LABEL LOCATION DRIVER <<< "${ROW//$'\t'/$'\x1f'}"
 		[ -n "${QUEUE}" ] || continue
 		CONFIGURED="${CONFIGURED} ${DEVICE}"
 		LOCATION=${LOCATION:-}
@@ -87,6 +89,9 @@ while true; do
 
 		if [ -z "${DRIVER}" ]; then
 			MATCH=$(printf '%s' "${FOUND}" | jq -r --arg d "${DEVICE}" '.[] | select(.device == $d) | .driver // ""' | head -1)
+			if [ -z "${MATCH}" ]; then
+				MATCH=$(lpinfo -m 2>/dev/null | python3 /configured_driver.py resolve "${DEVICE}" || true)
+			fi
 			if [ -n "${MATCH}" ] && /queue.sh "${QUEUE}" "${DEVICE}" "${LABEL}" "${LOCATION}" "${MATCH}"; then
 				echo "[airprint] ${LABEL}: driver ${MATCH} -> queue created"
 				DRIVER=${MATCH}
@@ -95,7 +100,12 @@ while true; do
 
 		printf '%s\t%s\t%s\t%s\t%s\n' "${QUEUE}" "${DEVICE}" "${LABEL}" "${LOCATION}" "${DRIVER}" >> "${QUEUES}.next"
 
-		IFS=$'\t' read -r HOST _ < <(resolve "${DEVICE}")
+		HOST=""
+		if [[ "${DEVICE}" == dnssd://* ]]; then
+			HOST=$(printf '%s' "${FOUND}" | jq -r --arg d "${DEVICE}" '.[] | select(.device == $d) | .address // ""' | head -1)
+		else
+			IFS=$'\t' read -r HOST _ < <(resolve "${DEVICE}") || true
+		fi
 
 		if [ -z "${HOST:-}" ]; then
 			ONLINE=false
